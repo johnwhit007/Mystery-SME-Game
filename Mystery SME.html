@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery SME</title>
+<meta name="claude:search" content="A role-play practice game for instructional designers building courses on Microsoft products like Power BI, Microsoft 365 Copilot and Azure. A hidden subject matter expert reacts to the response you pick across four rounds of a course-design project, then you guess which of four difficult SME types it was and find out whether you won them over. Looks like a meeting room with a mystery avatar, response cards and a buy-in meter. Similar to a branching scenario or choose-your-own-adventure training sim.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but professional, a training sim for designers
+   IDEA: a kickoff meeting across the table from a stranger whose face you can't read
+   PICTURE: the mystery SME's silhouette + speech bubble, with a buy-in gauge
+   COLOUR and TYPE: transit green ground, lime-white, coral for trouble; Inter Tight + Inter
+   LAYOUT: green meeting band on top, response cards below, reveal at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1512);--ink:light-dark(#10201c,#e8f1ee);--mut:light-dark(#53665f,#9db3ab);--g:#00463c;--g2:light-dark(#e6f5c8,#173a32);--lime:#e6f5c8;--coral:#ff6f59;--line:light-dark(#d9e4df,#24362f);--card:light-dark(#f6faf7,#111f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+.hd h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.hd p{margin:6px 0 0;color:var(--lime);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chip{background:transparent;border:2px solid #ffffff55;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;font-weight:600}.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#00463c}
+.pips{display:flex;gap:6px}.pip{width:34px;height:8px;border-radius:4px;background:#ffffff33}.pip.on{background:var(--lime)}.pip.cur{background:var(--coral)}
+.room{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.av{aspect-ratio:1;max-width:190px;width:100%}
+.bub{background:#fff;color:#10201c;border-radius:18px;padding:clamp(18px,2.5vw,28px);position:relative;box-shadow:0 10px 0 #00000026}
+.bub::before{content:"";position:absolute;left:-14px;top:40px;border:14px solid transparent;border-right-color:#fff;border-left:0}
+.who{font:600 13px Inter;color:#53665f;margin-bottom:6px}
+.quote{font:600 clamp(18px,2.2vw,22px)/1.4 "Inter Tight",Inter,sans-serif;margin:0}
+.react{margin-top:14px;padding-top:14px;border-top:1px dashed #c6d3cd;font-size:17px}
+.meter{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.meter span{font-size:14px;color:var(--lime)}
+.bar{flex:1;min-width:160px;height:14px;background:#ffffff26;border-radius:7px;overflow:hidden}
+.fill{height:100%;width:50%;background:var(--lime);border-radius:7px;transition:width .6s ease,background .6s}
+@media(max-width:600px){.room{grid-template-columns:1fr}.av{max-width:120px;margin:0 auto}.bub::before{left:50%;top:-14px;transform:translateX(-50%);border:14px solid transparent;border-bottom-color:#fff;border-top:0}}
+</style>
+<section class="band top"><div class="wrap">
+  <div class="hd"><div><h1>Mystery SME</h1><p>You're designing a Coursera course on a Microsoft product. Your SME is one of four difficult types, but they won't tell you which. Pick your responses, read the room, then guess who you were working with.</p><div class="chips" id="chips" role="group" aria-label="Choose a course"></div></div><div class="pips" id="pips" aria-label="Progress"></div></div>
+  <div class="room">
+    <svg class="av" viewBox="0 0 200 200" aria-label="Mystery SME">
+      <circle cx="100" cy="100" r="96" fill="#0a5a4d"/><circle cx="100" cy="100" r="96" fill="none" stroke="#e6f5c8" stroke-opacity=".35" stroke-width="3"/>
+      <defs><clipPath id="cl"><circle cx="100" cy="100" r="94"/></clipPath></defs>
+      <g clip-path="url(#cl)"><path d="M28 210c4-46 34-70 72-70s68 24 72 70z" fill="#002d27"/><circle cx="100" cy="86" r="38" fill="#002d27"/><path d="M70 64c10-20 50-22 62 2" stroke="#0f6b5c" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <text x="100" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-weight="800" font-size="48" fill="#ff6f59" id="mark">?</text>
+    </svg>
+    <div class="bub" aria-live="polite">
+      <div class="who" id="who">Your SME · Kickoff</div>
+      <p class="quote" id="quote"></p>
+      <div class="react" id="react" hidden></div>
+    </div>
+  </div>
+  <div class="meter"><span>Buy-in</span><div class="bar"><div class="fill" id="fill"></div></div><span id="mood">Neutral</span></div>
+</div></section>
+
+<style>
+.play h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}.sub{color:var(--mut);margin:0 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 20px;min-height:44px;transition:border-color .2s,transform .2s}
+.opt:hover:not(:disabled){border-color:var(--g);transform:translateY(-2px)}
+.opt:disabled{cursor:default;opacity:.45}.opt.pick{opacity:1;border-color:var(--coral);background:var(--g2)}
+.next{margin-top:20px;background:var(--g);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:600;min-height:44px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+</style>
+<section class="band play"><div class="wrap" id="stage"></div></section>
+
+<style>
+.guess{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-align:left;min-height:44px}
+.pc h3{font-size:19px;margin-bottom:6px}.pc p{margin:0;color:var(--mut);font-size:15px}
+.pc:hover{border-color:var(--g)}
+.verdict{border-radius:18px;padding:clamp(20px,3vw,32px);background:var(--g);color:#fff;margin-bottom:24px}
+.verdict h2{font-size:clamp(26px,4vw,40px);margin-bottom:10px}.verdict p{margin:6px 0;color:var(--lime);max-width:70ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--lime);color:#00463c;margin-right:6px}
+.tag.bad{background:var(--coral);color:#fff}
+.deb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:24px}
+.deb div{border-top:3px solid var(--g);padding-top:12px}.deb h3{font-size:18px;margin-bottom:6px}.deb p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-weight:600}
+@media(max-width:860px){.guess{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.guess,.deb{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mut)}}
+.foot{color:var(--mut);font-size:13px;padding-top:0}
+</style>
+<p class="band foot wrap">Course scenarios: Coursera-style courses on Power BI, Microsoft 365 Copilot and Azure. All SME lines are written for practice and are not real people.</p>
+
+<script>
+{
+const PROD={
+ pbi:{label:"Power BI",prod:"Power BI",feat:"building a report from messy sales data",feats:"Power Query, data modeling, DAX and every visual type",align:"the PL-300 exam skills outline"},
+ cop:{label:"Microsoft 365 Copilot",prod:"Microsoft 365 Copilot",feat:"drafting a project status update with Copilot in Word and Teams",feats:"prompting, Copilot in Word, Excel, PowerPoint, Outlook and Teams, plus Copilot Studio",align:"the Microsoft Learn training path"},
+ az:{label:"Azure",prod:"Azure",feat:"deploying a simple web app",feats:"compute, networking, storage, identity, governance and pricing",align:"the AZ-900 exam skills outline"}
+};
+const P={
+ L:{name:"The Lecturer",blurb:"Veteran Microsoft trainer who wants their long, feature-by-feature demos kept just as they are.",
+  moved:"Respect for their expertise. Asking for their real project stories and putting their voice front and center made them a partner instead of a defender.",
+  trap:"Anything that sounds like cutting their demos. Outcome boundaries and 'optional' extras read to them as throwing their best material away.",
+  tip:"Say 'reorganize,' not 'cut.' Show them where every demo lives in the new structure, and let their real-world mistakes power the labs."},
+ G:{name:"The Gatekeeper",blurb:"Busy product or engineering expert with a release to ship, short answers and no time for you.",
+  moved:"Low effort for them. Drafting things yourself and asking for a quick thumbs-up turned you into the person who saves them time.",
+  trap:"Homework. Research to read, reports to review and open-ended story questions all feel like more meetings.",
+  tip:"Show up with a draft every time. Ask in Teams with a fixed time ask, like '10 minutes,' and a yes/no decision."},
+ P:{name:"The Perfectionist",blurb:"Wants every feature, setting and new update covered before they'll sign off.",
+  moved:"Clear boundaries tied to outcomes and the exam outline. Giving every extra feature a home, like an optional challenge or a 'What's new' list, meant nothing felt lost.",
+  trap:"Rough drafts and quick approvals. A light-touch ask tells them corners are being cut, especially when the product keeps changing.",
+  tip:"Let the outcomes and the exam skills outline make the call on scope so you don't have to. A 'What's new' list you can update keeps them calm when Microsoft ships changes."},
+ S:{name:"The Skeptic",blurb:"Thinks Microsoft Learn already documents everything and wants proof that anything else works.",
+  moved:"Evidence. Learner data, research on hands-on practice, and a plan to measure after launch spoke their language.",
+  trap:"Flattery and storytelling. Asking for their war stories felt like a keynote, not training.",
+  tip:"Lead with the why behind each design choice, and say what the course adds beyond the docs: practice, feedback and a job task. Promise to measure."}
+};
+const W={L:{expertise:2,easy:1,evidence:0,boundary:-1},G:{easy:2,boundary:1,expertise:0,evidence:-1},P:{boundary:2,evidence:1,expertise:0,easy:-1},S:{evidence:2,boundary:1,easy:0,expertise:-1}};
+const SN={evidence:"Evidence",expertise:"Honor expertise",easy:"Make it easy",boundary:"Scope to outcomes"};
+const R=[
+ {t:"Kickoff",
+  say:{L:"I've been a Microsoft trainer for fifteen years and run hundreds of {prod} workshops. My demos are ninety minutes and people love them. We just screen-record those, right?",
+   G:"Hi. I've got a release going out this week, so I'm squeezing this in. What exactly do you need from me for the {prod} course, and by when?",
+   P:"Thanks for meeting. I've mapped everything I think learners need: {feats}, plus the settings. It's at sixty items and I keep finding more.",
+   S:"Honestly, Microsoft Learn already documents all of {prod}. Why build a course full of scenarios instead of just linking learners to the docs?"},
+  o:{evidence:"Learner data from courses like this shows people finish far more often when skills come in short, hands-on pieces than in long demos or doc links. Can I show you?",
+   expertise:"You've seen how people actually use {prod} on the job. Walk me through what learners absolutely must be able to do, and I'll make sure none of it gets lost.",
+   easy:"Send me your existing workshop deck and demo files. I'll draft the outline and you just react. Fifteen minutes, tops.",
+   boundary:"Let's lock three or four job-ready outcomes first, lined up with {align}. Everything else gets measured against those."},
+  re:{L:{expertise:"Now that's the right question. Pull up a chair. Let me tell you where people really get stuck in {prod}.",easy:"Demo files I have, plenty of them. Fine, draft something. Just don't trim my demos.",evidence:"Hm. Numbers about other courses. My workshop evaluations are excellent, but go on.",boundary:"Three or four outcomes? For all of {prod}? It sounds like a lot is going to get thrown away."},
+   G:{easy:"Oh, thank you. Yes. I'll drop the deck in Teams tonight.",boundary:"Okay, outcomes first. If that keeps this short, I'm in.",expertise:"I mean... sure. Can we do that async in Teams? I don't have an hour.",evidence:"I'll take your word for it. Please don't send me a report to read."},
+   P:{boundary:"Yes. Lined up with {align}. Finally, a way to decide what's actually essential.",evidence:"Data is good. I'd like to see the source, but it's good.",expertise:"Where to begin... item one of sixty—",easy:"You'll draft it from my deck? That deck is two releases out of date. I'll have to check every line."},
+   S:{evidence:"Now you're speaking my language. Show me the numbers.",boundary:"Outcomes tied to {align}. That I can defend.",easy:"Fine, I suppose. I'll see what you come up with.",expertise:"Flattery's nice. It's not an argument."}}},
+ {t:"The Why video",
+  say:{L:"For the opening 'why' video, I usually start with the full history of {prod} and a tour of every menu. Can that be the why?",
+   G:"You mentioned an opening video. Do I have to be on camera? My calendar is brutal this month.",
+   P:"For the why video I'd want a feature overview, the licensing options, the roadmap and a few customer stories. That fits, right?",
+   S:"What's the point of a 'why' video? They enrolled in a {prod} course. They already know why they're here."},
+  o:{evidence:"Learners decide in the first few minutes whether to keep going. A short why video showing a real {prod} win is where most drop-off is won or lost.",
+   expertise:"Tell me about a time {prod} saved someone you worked with real hours. Tell that story on camera. Nobody else can.",
+   easy:"I'll script it from our kickoff notes. You'd record once in Teams, about five minutes, and I'll handle the edit.",
+   boundary:"The why video has one job: show the problem {prod} solves at work. The tour and the roadmap get a home later in the course."},
+  re:{L:{expertise:"A real win? Oh, I have a great one. ...Fine, five minutes. It's a good story.",easy:"I'd want to read the script first. But all right.",evidence:"Drop-off. Nobody drops off my workshops.",boundary:"One job? The menu tour is the why. You can't use {prod} without knowing where things are."},
+   G:{easy:"Record once in Teams, five minutes, done. That I can fit in.",boundary:"One job, short video. Good. Shorter is better for my calendar.",expertise:"That's a nice idea. When would we even film it?",evidence:"I don't need the theory on drop-off. I need to know how long this takes me."},
+   P:{boundary:"One job. All right. I can see how the rest finds a home later. That helps.",evidence:"If that's where drop-off happens, I suppose we can't overload it.",expertise:"One story? There are several customers I'd want in there. We probably need all of them.",easy:"From the kickoff notes? We barely covered anything at kickoff."},
+   S:{evidence:"Fair. If that's where they leave, that's where it matters. Okay.",boundary:"One job. Tight. Fine.",easy:"Script it, and I'll judge whether it's substance or marketing.",expertise:"I'm not here to tell war stories. This is a course, not a keynote."}}},
+ {t:"The hands-on lab",
+  say:{L:"For practice, I'd have them follow along with my demo, click for click. That's how people learn {prod}.",
+   G:"A hands-on lab sounds like a lot of building, plus environments to maintain. Can't we just use a quiz?",
+   P:"If we're doing a lab, it should cover {feats}. Twelve parts, maybe?",
+   S:"Labs always feel like busywork. How do I know this isn't a gimmick?"},
+  o:{evidence:"People who practice a skill on a realistic task remember it far longer than people who just watch a demo. I can share the research.",
+   expertise:"Where have you seen someone get {prod} wrong on a real project? Let's build the lab around your example.",
+   easy:"I'll build it from one of your old workshop exercises. You just check that the solution file is right.",
+   boundary:"One lab, one skill: {feat}, the task learners will actually do on the job. Extra features go in an optional challenge."},
+  re:{L:{expertise:"A real mistake? I've got a dozen. Those always land in workshops too.",easy:"That exercise is a classic. Fine, use it.",evidence:"Research says. My follow-along demos work just fine.",boundary:"Optional? Those features aren't optional. They are {prod}."},
+   G:{easy:"Reuse an old exercise. Yes, perfect. I can check a solution file.",boundary:"One lab. Good. Not twelve.",expertise:"I'll think of an example... later. Can I ping you in Teams?",evidence:"Please don't send me research. I believe you, I'm just busy."},
+   P:{boundary:"An optional challenge for the extras. That's actually elegant. Nothing's lost.",evidence:"Retention over coverage? I'll consider it. Send me the study.",expertise:"One example? There are about nine I'd want in there...",easy:"My old exercise was built three interface updates ago. Half the buttons have moved."},
+   S:{evidence:"That's the first convincing case for a lab I've heard. Let's do it.",boundary:"One real job task. That's not a gimmick, that's training.",easy:"An old exercise. At least it's not a game.",expertise:"We're not building this around my anecdotes."}}},
+ {t:"Assessment and sign-off",
+  say:{L:"For the final assessment, I'd like learners to rebuild my full capstone demo from scratch. It takes about three hours.",
+   G:"Is this the last thing? I really need to get this off my plate.",
+   P:"I'm not comfortable signing off yet. Microsoft just shipped an update to {prod}, and the quiz should cover all of it.",
+   S:"So how will we know any of this actually worked?"},
+  o:{evidence:"We'll track quiz results and completion after launch and revise anything that isn't landing. You'll see the numbers.",
+   expertise:"Before we finalize, I want your eyes on every question. Your name is on this, and it should sound like you.",
+   easy:"It's all drafted. Thumbs up or down on each item: ten minutes, and then you're done.",
+   boundary:"Every question maps to one of our outcomes and {align}. Anything new goes on a 'What's new in {prod}' list we keep updated."},
+  re:{L:{expertise:"Every question in my voice. Yes. Send them over and I'll give them my full attention.",easy:"Thumbs up or down. Fine. But I may leave some notes.",evidence:"Numbers after the fact. I'd rather get it right the first time.",boundary:"A 'What's new' list? So most of {prod} is 'extra' now?"},
+   G:{easy:"Ten minutes and I'm done? Send it. You're my favorite person this week.",boundary:"Mapped to outcomes. Great, it's tidy. Let's wrap.",expertise:"Every question? How many are there?",evidence:"Please don't add me to a reporting email."},
+   P:{boundary:"If every question maps to an outcome, and new features have a place to go... then it's complete. I can sign that.",evidence:"Revise after launch. So it doesn't have to be perfect today, even with updates coming. That's... a relief, actually.",expertise:"I'll review them. Then I'll probably add a few.",easy:"Thumbs up or down? These need detailed comments."},
+   S:{evidence:"Measure it and fix what doesn't work. That's the right answer.",boundary:"Every question tied to an outcome and {align}. Defensible. Good.",easy:"Fine. Send it.",expertise:"My voice isn't the point. Whether they learned it is."}}}
+];
+const $=id=>document.getElementById(id);
+let sme,round,score,log,last=null,pk="pbi";
+const f=s=>s.replace(/\{(\w+)\}/g,(m,k)=>PROD[pk][k]??m);
+function chips(){$("chips").innerHTML=Object.keys(PROD).map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===pk}">${PROD[k].label}</button>`).join("");$("chips").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{pk=b.dataset.k;chips();start()}))}
+const moods=[[-4,"Walking out"],[-2,"Frustrated"],[0,"Guarded"],[2,"Neutral"],[4,"Warming up"],[6,"On board"],[8,"Your biggest fan"]];
+function meter(){const pct=Math.round((score+4)/12*100);$("fill").style.width=pct+"%";$("fill").style.background=score<0?"var(--coral)":"var(--lime)";let m="";for(const [v,t] of moods)if(score>=v)m=t;$("mood").textContent=log.length?m:"Neutral"}
+function pips(){$("pips").innerHTML=R.map((_,i)=>`<div class="pip ${i<round?"on":i===round?"cur":""}"></div>`).join("")+`<div class="pip ${round>=R.length?"cur":""}"></div>`}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){const keys=Object.keys(P).filter(k=>k!==last);sme=keys[Math.floor(Math.random()*keys.length)];last=sme;round=0;score=0;log=[];$("mark").textContent="?";showRound();window.scrollTo({top:0,behavior:"smooth"})}
+function showRound(){const r=R[round];pips();meter();$("who").textContent=`Your ${PROD[pk].label} SME · Round ${round+1} of ${R.length}: ${r.t}`;$("quote").textContent=f(r.say[sme]);$("react").hidden=true;
+ const order=shuffle(Object.keys(r.o));
+ $("stage").innerHTML=`<h2>How do you respond?</h2><p class="sub">Pick the response you'd actually give. Watch how your SME reacts.</p><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${f(r.o[k])}</button>`).join("")}</div><div id="nx"></div>`;
+ $("stage").querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>choose(b)))}
+function choose(b){const k=b.dataset.k,r=R[round],d=W[sme][k];score+=d;log.push({t:r.t,k,d,line:f(r.o[k])});
+ $("stage").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x===b)x.classList.add("pick")});
+ $("react").hidden=false;$("react").textContent=f(r.re[sme][k]);meter();
+ const last=round===R.length-1;$("nx").innerHTML=`<button class="next" id="go">${last?"Make your guess →":"Next round →"}</button>`;
+ $("go").addEventListener("click",()=>{round++;last?guess():showRound()});$("go").focus({preventScroll:true})}
+function guess(){pips();$("who").textContent="Your SME · Meeting's over";$("quote").textContent="Well. We'll see how it goes, won't we?";$("react").hidden=true;
+ $("stage").innerHTML=`<h2>Who were you working with?</h2><p class="sub">Think about what made them warm up and what made them dig in.</p><div class="guess">${Object.keys(P).map(k=>`<button class="pc" data-k="${k}"><h3>${P[k].name}</h3><p>${P[k].blurb}</p></button>`).join("")}</div>`;
+ $("stage").querySelectorAll(".pc").forEach(b=>b.addEventListener("click",()=>reveal(b.dataset.k)))}
+function reveal(g){const p=P[sme],right=g===sme;
+ const won=score>=5,mid=score>=2;
+ const v=won?"You won me over.":mid?"I'm on the fence.":"You lost me.";
+ const vt=won?"I'll sign off, and honestly I'd work with you again.":mid?"I'll sign off, but I'm not sold. Expect a few more rounds of edits.":"I'm going to escalate this to your manager. We clearly see this course differently.";
+ $("mark").textContent=sme==="L"?"L":sme==="G"?"G":sme==="P"?"P":"S";$("quote").textContent=`I was ${p.name}. ${v}`;$("react").hidden=false;$("react").textContent=vt;
+ $("stage").innerHTML=`<div class="verdict"><h2>${right?"You read me right.":"Not quite. I was "+p.name+"."}</h2><p><span class="tag ${right?"":"bad"}">${right?"Correct guess":"You guessed "+P[g].name}</span><span class="tag ${won?"":"bad"}">${v}</span></p><p>Buy-in score: ${score} out of a possible 8. Winning me over took 5 or more.</p></div>
+ <div class="deb"><div><h3>What moved me</h3><p>${p.moved}</p></div><div><h3>What made me dig in</h3><p>${p.trap}</p></div><div><h3>What a pro would do</h3><p>${p.tip}</p></div><div><h3>The pattern</h3><p>Every SME responded to one move above all: Evidence, Honor expertise, Make it easy or Scope to outcomes. The skill is noticing which one early.</p></div></div>
+ <h2 style="font-size:22px;margin-bottom:10px">Your four moves</h2>
+ <table class="stack"><thead><tr><th>Round</th><th>What you said</th><th>Move</th><th style="text-align:right">Buy-in</th></tr></thead><tbody>${log.map(x=>`<tr><td>${x.t}</td><td>${x.line}</td><td>${SN[x.k]}</td><td class="n">${x.d>0?"+":""}${x.d}</td></tr>`).join("")}</tbody></table>
+ <button class="next" id="again">Play again with a new SME</button>`;
+ $("again").addEventListener("click",start)}
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+chips();start();
+}
+</script>
+</body></html>
